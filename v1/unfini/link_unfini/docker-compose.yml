@@ -1,0 +1,69 @@
+services:
+  # Node.js API
+  api:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: api
+    restart: unless-stopped
+    ports:
+      - "10000:10000"
+    volumes:
+      - ./app:/usr/src/app
+    working_dir: /usr/src/app
+    environment:
+      POSTGRES_URL: "postgres://development:0010@postgres:5432/development"
+      CASSANDRA_HOST: "cassandra"
+      REDIS_URL: "redis://redis:6379"
+    networks:
+      - link
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # PostgreSQL
+  postgres:
+    image: postgres:16
+    container_name: postgres
+    environment:
+      POSTGRES_USER: development
+      POSTGRES_PASSWORD: 0010
+      POSTGRES_DB: development
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - link
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U development"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Redis
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    command: 
+      - redis-server 
+      - --save 60 1
+      - --appendonly yes
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - link
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  link:
+    driver: bridge

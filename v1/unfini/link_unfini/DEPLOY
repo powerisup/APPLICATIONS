@@ -1,0 +1,11 @@
+# 1. Ensure files exist
+test -f ./app/index.js || echo "const express = require('express'); const app = express(); app.get('/', (req, res) => res.send('OK')); app.listen(10000);" > ./app/index.js
+test -f ./app/package.json || (cd ./app && npm init -y && npm install express)
+
+# 2. Clean rebuild
+docker compose down -v
+docker compose up -d --build
+
+# 3. Verify
+curl http://localhost:10000  # Should return "OK"
+docker compose logs -f api

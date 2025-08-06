@@ -1,0 +1,27 @@
+default: &default
+  adapter: mysql2
+  encoding: utf8mb4
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 10 } %>
+  username: overseer
+  password: "0010"
+  host: localhost
+  socket: /var/run/mysqld/mysqld.sock
+  strict: true
+  variables:
+    sql_mode: TRADITIONAL
+
+development:
+  <<: *default
+  database: darknews_development
+
+test:
+  <<: *default
+  database: darknews_test
+
+production:
+  <<: *default
+  database: <%= ENV['DARKNEWS_DB_NAME'] || 'darknews_production' %>
+  username: <%= ENV['DARKNEWS_DB_USER'] %>
+  password: <%= ENV['DARKNEWS_DB_PASSWORD'] %>
+  host: <%= ENV['DARKNEWS_DB_HOST'] || 'localhost' %>
+  port: <%= ENV['DARKNEWS_DB_PORT'] || 3306 %>

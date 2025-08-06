@@ -1,0 +1,13 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  name: MyString
+  url: MyString
+  description: MyText
+  last_fetched_at: 2025-08-06 14:52:44
+
+two:
+  name: MyString
+  url: MyString
+  description: MyText
+  last_fetched_at: 2025-08-06 14:52:44
